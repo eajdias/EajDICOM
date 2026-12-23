@@ -1,0 +1,28 @@
+[package]
+name = "eajdicom-cli"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Command-line driver for EajDICOM, mirroring the MCP tool surface."
+authors = ["EajDICOM"]
+
+# Standalone crate so the binary is not pulled into the Tauri `.app`
+# bundle alongside the desktop app.
+#
+# The command surface itself lives in `eajdicom_lib::cli`, shared
+# with the desktop binary (which doubles as the CLI when invoked under
+# the `eajdicom-cli` symlink the app installs). This crate is a thin
+# shim that forwards to `eajdicom_lib::cli::run` — it exists for the
+# Windows console-subsystem case and for `cargo run -p eajdicom-cli`.
+
+[[bin]]
+name = "eajdicom-cli"
+path = "src/main.rs"
+
+[dependencies]
+eajdicom = { path = "../src-tauri" }
+
+[dev-dependencies]
+assert_cmd = "2"
+tempfile = "3"
+serde_json = "1.0"

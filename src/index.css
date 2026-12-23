@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens canônicos v5-dense (espelhados do zscan-omnichannel) ──
+   Contraste (AA): ink 14,9:1 · ink-soft 9,8:1 · muted 6,7:1 · faint 5,2:1
+   sobre --canvas; accent 8,1:1; ok 9,0:1; warn 7,4:1; bad 6,4:1. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-panel: var(--panel);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-ok: var(--ok);
+  --color-ok-lt: var(--ok-lt);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+}
+
+:root {
+  color-scheme: dark;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  /* Paleta canônica v5-dense */
+  --canvas: #14130f;
+  --surface: #1b1a16;
+  --surface-2: #221f19;
+  --panel: #221f19;
+  --hover: #262319;
+  --line: #302d26;
+  --line-soft: #262320;
+  --line-strong: #3a3630;
+  --ink: #ecebe5;
+  --ink-soft: #c6c3ba;
+  --ink-muted: #a09c92;
+  --ink-faint: #948d82;
+  --accent: #d99a4e;
+  --accent-dim: #7a5527;
+  --ok: #7cc47c;
+  --ok-lt: #b9e8ae;
+  --warn: #dba63c;
+  --bad: #e07a72;
+  --info: #6fa8c7;
+
+  /* Superfícies translúcidas */
+  --overlay: rgba(0, 0, 0, 0.62);
+  --zone-bad: rgba(224, 122, 114, 0.08);
+  --zone-warn: rgba(219, 166, 60, 0.08);
+  --zone-ok: rgba(124, 196, 124, 0.08);
+  --zone-accent: rgba(217, 154, 78, 0.08);
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font: 12px/1.45 var(--sans);
+  accent-color: var(--accent);
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.mono,
+.num,
+.tabular {
+  font-family: var(--mono);
+}
+
+.num,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: var(--overlay);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+::selection {
+  background: rgb(217 154 78 / 0.28);
+}
+
+/* Tabela base v5-dense: sem zebra, header sticky, fio suave e hover --hover. */
+.v5-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.v5-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink-faint);
+  text-align: left;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.v5-table thead th.num,
+.v5-table thead th.text-right {
+  text-align: right;
+}
+
+.v5-table tbody td {
+  padding: 3px 10px;
+  height: 27px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-soft);
+  vertical-align: middle;
+}
+
+.v5-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.v5-table tbody tr:hover td {
+  background: var(--hover);
+}
+
+.v5-table tbody td.num {
+  text-align: right;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-height: 840px), (max-width: 1400px) {
+  .v5-table tbody td {
+    height: 24px;
+    font-size: 11.5px;
+  }
+  .v5-table thead th {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+}
+
+/* Impressão/PDF: paleta clara apenas no papel */
+@media print {
+  :root {
+    color-scheme: light;
+    --canvas: #ececea;
+    --surface: #ffffff;
+    --surface-2: #f6f6f3;
+    --hover: #fafaf7;
+    --line: #dcdcd6;
+    --line-soft: #ecece7;
+    --line-strong: #c5c5be;
+    --ink: #17181b;
+    --ink-soft: #44474d;
+    --ink-muted: #62666d;
+    --ink-faint: #5f636b;
+    --accent: #9c4708;
+    --accent-dim: #f3d9bd;
+    --ok: #126b33;
+    --ok-lt: #16a34a;
+    --warn: #7f4d05;
+    --bad: #a31818;
+    --info: #1d4ed8;
+  }
+
+  header,
+  footer,
+  .print-hidden {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    padding-bottom: 0 !important;
+  }
+}

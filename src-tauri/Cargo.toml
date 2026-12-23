@@ -1,0 +1,89 @@
+[package]
+name = "eajdicom"
+version = "1.0.0"
+description = "EajDICOM — Tauri desktop app for testing DICOM services"
+authors = ["EajDICOM"]
+edition = "2021"
+rust-version = "1.89"
+
+# The library crate exposes `run()` for the desktop binary (main.rs) and
+# `cli` for `eajdicom-cli`. Using `["rlib"]` avoids the Windows MSVC
+# `cdylib` unit-test harness collision (`STATUS_ENTRYPOINT_NOT_FOUND`).
+[lib]
+name = "eajdicom_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6", features = [] }
+
+[dependencies]
+tauri = { version = "2.11", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+
+# Argument parsing for the CLI surface (`cli` module). The desktop
+# binary dispatches into `cli::run` when invoked as a CLI, and the
+# `eajdicom-cli` shim crate forwards to the same entrypoint, so the clap
+# definitions live here in the library rather than in the shim.
+clap = { version = "4", features = ["derive"] }
+
+# Tokio runtime (Tauri pulls in tokio already; we use spawn directly for
+# the background rescan task).
+tokio = { version = "1.52", features = ["rt-multi-thread", "macros", "sync"] }
+
+# DICOM parsing.
+dicom-object = "0.10"
+dicom-core = "0.10"
+dicom-dictionary-std = "0.10"
+dicom-encoding = "0.10"
+
+# DICOM upper layer / DIMSE.
+dicom-ul = "0.10"
+dicom-transfer-syntax-registry = "0.10"
+
+# SOP Instance index.
+rusqlite = { version = "0.41", features = ["bundled"] }
+
+# Directory walker for the rescan.
+walkdir = "2.5"
+
+# Structured logging.
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# UUIDs for per-association identifiers in the activity stream.
+uuid = { version = "1.23", features = ["v4", "serde"] }
+
+# Platform config directory lookup. The desktop binary gets paths from
+# Tauri's AppHandle; the CLI binary uses this crate to resolve the same
+# location without depending on Tauri.
+directories = "5"
+
+# Wall-clock timestamps for the activity stream.
+chrono = { version = "0.4", features = ["serde"] }
+
+# Local MCP server. `rmcp` is the official Model Context Protocol
+# Rust SDK. We host a Streamable HTTP MCP service on 127.0.0.1 from
+# inside the existing Tauri tokio runtime so external LLM clients can
+# drive EajDICOM's read + active SCU surface as MCP tools.
+rmcp = { version = "3.9", features = ["server", "macros", "schemars", "transport-streamable-http-server"] }
+axum = "0.8"
+tower = "0.5"
+schemars = "1.2"
+
+# Windows-only: the CLI install path (`core::cli_install`) copies the
+# bundled `eajdicom-cli.exe` onto `$PATH` by editing
+# `HKCU\Environment\Path` (winreg) and broadcasting the change so running
+# shells pick it up (windows-sys). Gated to Windows so the macOS / Linux
+# builds never pull these in.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+] }
+winreg = "0.55"
+
+[dev-dependencies]
+reqwest = { version = "0.13.3", default-features = false, features = ["json"] }
+tempfile = "3"
